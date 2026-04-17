@@ -1,0 +1,403 @@
+```html
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Secret</title>
+    <!-- Utilisation de Tailwind CSS pour le style -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Styles personnalisés pour les animations et scrollbar */
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        .slide-up { animation: slideUp 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Cacher la barre de défilement mais garder la fonctionnalité */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col items-center py-6 px-4">
+
+    <!-- En-tête -->
+    <header class="mb-6 flex flex-col items-center">
+        <div class="flex items-center gap-2 text-indigo-600 mb-2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            <h1 class="text-3xl font-extrabold tracking-tight">Code Secret</h1>
+        </div>
+        <p class="text-slate-500 text-sm text-center">Le jeu de déduction logique à deux joueurs</p>
+    </header>
+
+    <!-- ÉCRAN 1 : CONFIGURATION DU CODE (Joueur 1) -->
+    <div id="screen-setup" class="w-full max-w-md flex flex-col items-center fade-in">
+        <div class="bg-white p-6 rounded-2xl shadow-xl w-full flex flex-col items-center">
+            <h2 class="text-xl font-bold mb-2 text-center">Joueur 1</h2>
+            <p class="text-slate-500 text-center mb-6 text-sm">Définissez un code secret à 4 chiffres à l'abri des regards.</p>
+            
+            <!-- Affichage du code secret en cours de saisie -->
+            <div id="setup-dots" class="flex gap-3 mb-4">
+                <!-- Généré par JS -->
+            </div>
+
+            <!-- Bouton Afficher/Masquer -->
+            <button id="btn-toggle-secret" class="flex items-center gap-2 text-sm text-slate-500 hover:text-slate-700 mb-6 transition-colors">
+                <svg id="icon-eye-off" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+                <span id="text-toggle-secret">Afficher le code</span>
+            </button>
+
+            <!-- Pavé numérique Configuration -->
+            <div class="grid grid-cols-3 gap-3 w-full max-w-xs mx-auto">
+                <button class="btn-num-setup h-14 bg-white border border-slate-200 rounded-xl shadow-sm text-xl font-bold active:scale-95 transition-transform hover:bg-slate-50" data-val="1">1</button>
+                <button class="btn-num-setup h-14 bg-white border border-slate-200 rounded-xl shadow-sm text-xl font-bold active:scale-95 transition-transform hover:bg-slate-50" data-val="2">2</button>
+                <button class="btn-num-setup h-14 bg-white border border-slate-200 rounded-xl shadow-sm text-xl font-bold active:scale-95 transition-transform hover:bg-slate-50" data-val="3">3</button>
+                <button class="btn-num-setup h-14 bg-white border border-slate-200 rounded-xl shadow-sm text-xl font-bold active:scale-95 transition-transform hover:bg-slate-50" data-val="4">4</button>
+                <button class="btn-num-setup h-14 bg-white border border-slate-200 rounded-xl shadow-sm text-xl font-bold active:scale-95 transition-transform hover:bg-slate-50" data-val="5">5</button>
+                <button class="btn-num-setup h-14 bg-white border border-slate-200 rounded-xl shadow-sm text-xl font-bold active:scale-95 transition-transform hover:bg-slate-50" data-val="6">6</button>
+                <button class="btn-num-setup h-14 bg-white border border-slate-200 rounded-xl shadow-sm text-xl font-bold active:scale-95 transition-transform hover:bg-slate-50" data-val="7">7</button>
+                <button class="btn-num-setup h-14 bg-white border border-slate-200 rounded-xl shadow-sm text-xl font-bold active:scale-95 transition-transform hover:bg-slate-50" data-val="8">8</button>
+                <button class="btn-num-setup h-14 bg-white border border-slate-200 rounded-xl shadow-sm text-xl font-bold active:scale-95 transition-transform hover:bg-slate-50" data-val="9">9</button>
+                <button id="btn-del-setup" class="h-14 bg-red-50 text-red-600 rounded-xl shadow-sm flex items-center justify-center active:scale-95 transition-transform hover:bg-red-100">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path><line x1="18" y1="9" x2="12" y2="15"></line><line x1="12" y1="9" x2="18" y2="15"></line></svg>
+                </button>
+                <button class="btn-num-setup h-14 bg-white border border-slate-200 rounded-xl shadow-sm text-xl font-bold active:scale-95 transition-transform hover:bg-slate-50" data-val="0">0</button>
+                <button id="btn-submit-setup" class="h-14 bg-gray-200 text-gray-400 rounded-xl shadow-sm flex items-center justify-center transition-all cursor-not-allowed">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ÉCRAN 2 : JEU (Joueur 2) -->
+    <div id="screen-game" class="w-full max-w-md flex flex-col flex-1 hidden slide-up h-[80vh]">
+        <!-- Légende -->
+        <div class="flex justify-center gap-4 mb-4 text-xs sm:text-sm font-medium">
+            <div class="flex items-center gap-1.5"><div class="w-3 h-3 rounded-full bg-green-500"></div><span>Bien placé</span></div>
+            <div class="flex items-center gap-1.5"><div class="w-3 h-3 rounded-full bg-yellow-500"></div><span>Mal placé</span></div>
+            <div class="flex items-center gap-1.5"><div class="w-3 h-3 rounded-full bg-slate-400"></div><span>Absent</span></div>
+        </div>
+
+        <!-- Historique -->
+        <div id="history-container" class="flex-1 bg-white rounded-2xl shadow-inner p-4 mb-4 overflow-y-auto no-scrollbar flex flex-col gap-3 border border-slate-100 min-h-[200px]">
+            <!-- Généré par JS -->
+            <div class="h-full flex flex-col items-center justify-center text-slate-400 opacity-70">
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mb-2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                <p>Joueur 2, c'est à vous !</p>
+            </div>
+        </div>
+
+        <!-- Saisie en cours -->
+        <div class="flex flex-col items-center">
+            <div class="flex justify-between w-full mb-2 px-2">
+                <span id="attempt-counter" class="text-sm font-semibold text-slate-600">Tentative 1 / 10</span>
+            </div>
+            <div id="current-guess-dots" class="flex gap-3 mb-4 bg-white p-3 rounded-2xl shadow-sm border border-slate-100 w-full justify-center">
+                <!-- Généré par JS -->
+            </div>
+            
+            <!-- Pavé numérique Jeu -->
+            <div class="grid grid-cols-3 gap-3 w-full max-w-xs mx-auto">
+                <button class="btn-num-game h-14 bg-white border border-slate-200 rounded-xl shadow-sm text-xl font-bold active:scale-95 transition-transform hover:bg-slate-50" data-val="1">1</button>
+                <button class="btn-num-game h-14 bg-white border border-slate-200 rounded-xl shadow-sm text-xl font-bold active:scale-95 transition-transform hover:bg-slate-50" data-val="2">2</button>
+                <button class="btn-num-game h-14 bg-white border border-slate-200 rounded-xl shadow-sm text-xl font-bold active:scale-95 transition-transform hover:bg-slate-50" data-val="3">3</button>
+                <button class="btn-num-game h-14 bg-white border border-slate-200 rounded-xl shadow-sm text-xl font-bold active:scale-95 transition-transform hover:bg-slate-50" data-val="4">4</button>
+                <button class="btn-num-game h-14 bg-white border border-slate-200 rounded-xl shadow-sm text-xl font-bold active:scale-95 transition-transform hover:bg-slate-50" data-val="5">5</button>
+                <button class="btn-num-game h-14 bg-white border border-slate-200 rounded-xl shadow-sm text-xl font-bold active:scale-95 transition-transform hover:bg-slate-50" data-val="6">6</button>
+                <button class="btn-num-game h-14 bg-white border border-slate-200 rounded-xl shadow-sm text-xl font-bold active:scale-95 transition-transform hover:bg-slate-50" data-val="7">7</button>
+                <button class="btn-num-game h-14 bg-white border border-slate-200 rounded-xl shadow-sm text-xl font-bold active:scale-95 transition-transform hover:bg-slate-50" data-val="8">8</button>
+                <button class="btn-num-game h-14 bg-white border border-slate-200 rounded-xl shadow-sm text-xl font-bold active:scale-95 transition-transform hover:bg-slate-50" data-val="9">9</button>
+                <button id="btn-del-game" class="h-14 bg-red-50 text-red-600 rounded-xl shadow-sm flex items-center justify-center active:scale-95 transition-transform hover:bg-red-100">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path><line x1="18" y1="9" x2="12" y2="15"></line><line x1="12" y1="9" x2="18" y2="15"></line></svg>
+                </button>
+                <button class="btn-num-game h-14 bg-white border border-slate-200 rounded-xl shadow-sm text-xl font-bold active:scale-95 transition-transform hover:bg-slate-50" data-val="0">0</button>
+                <button id="btn-submit-game" class="h-14 bg-gray-200 text-gray-400 rounded-xl shadow-sm flex items-center justify-center transition-all cursor-not-allowed">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ÉCRAN 3 : FIN DE PARTIE -->
+    <div id="screen-end" class="w-full max-w-md hidden fade-in mt-4">
+        <div class="bg-white p-6 rounded-2xl shadow-xl flex flex-col items-center">
+            <h2 id="end-title" class="text-3xl font-black mb-2"></h2>
+            <p id="end-message" class="text-slate-600 mb-4 text-center"></p>
+
+            <div class="mb-6 flex flex-col items-center">
+                <span class="text-sm text-slate-500 mb-2 uppercase tracking-wider font-semibold">Le code était</span>
+                <div id="end-secret-display" class="flex gap-2">
+                    <!-- Généré par JS -->
+                </div>
+            </div>
+
+            <button onclick="resetGame()" class="w-full h-14 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-lg flex items-center justify-center gap-2 font-bold text-lg active:scale-95 transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+                Nouvelle Partie
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- VARIABLES D'ÉTAT ---
+        const CODE_LENGTH = 4;
+        const MAX_ATTEMPTS = 10;
+        
+        let gameState = 'setup'; // setup, playing, end
+        let secretCode = '';
+        let currentGuess = '';
+        let guesses = [];
+        let showSecret = false;
+
+        // --- ÉLÉMENTS DU DOM ---
+        const screenSetup = document.getElementById('screen-setup');
+        const screenGame = document.getElementById('screen-game');
+        const screenEnd = document.getElementById('screen-end');
+        
+        const setupDots = document.getElementById('setup-dots');
+        const btnToggleSecret = document.getElementById('btn-toggle-secret');
+        const textToggleSecret = document.getElementById('text-toggle-secret');
+        const btnSubmitSetup = document.getElementById('btn-submit-setup');
+        
+        const historyContainer = document.getElementById('history-container');
+        const currentGuessDots = document.getElementById('current-guess-dots');
+        const attemptCounter = document.getElementById('attempt-counter');
+        const btnSubmitGame = document.getElementById('btn-submit-game');
+        
+        const endTitle = document.getElementById('end-title');
+        const endMessage = document.getElementById('end-message');
+        const endSecretDisplay = document.getElementById('end-secret-display');
+
+        // --- LOGIQUE DU JEU ---
+        function evaluateGuess(guess, secret) {
+            let feedback = Array(CODE_LENGTH).fill('gray');
+            let secretChars = secret.split('');
+            let guessChars = guess.split('');
+
+            // 1er passage : Correspondances exactes (Vert)
+            for (let i = 0; i < CODE_LENGTH; i++) {
+                if (guessChars[i] === secretChars[i]) {
+                    feedback[i] = 'green';
+                    secretChars[i] = null;
+                    guessChars[i] = null;
+                }
+            }
+
+            // 2ème passage : Correspondances partielles (Jaune)
+            for (let i = 0; i < CODE_LENGTH; i++) {
+                if (guessChars[i] !== null) {
+                    let index = secretChars.indexOf(guessChars[i]);
+                    if (index !== -1) {
+                        feedback[i] = 'yellow';
+                        secretChars[index] = null;
+                    }
+                }
+            }
+            return feedback;
+        }
+
+        // --- FONCTIONS DE MISE À JOUR DE L'INTERFACE ---
+        function updateSetupUI() {
+            setupDots.innerHTML = '';
+            for (let i = 0; i < CODE_LENGTH; i++) {
+                const char = secretCode[i];
+                const div = document.createElement('div');
+                div.className = `w-14 h-16 flex items-center justify-center rounded-xl text-3xl font-bold border-2 transition-all ${
+                    char ? 'border-indigo-500 bg-indigo-50 text-indigo-900' : 'border-slate-200 bg-slate-50 text-transparent'
+                }`;
+                div.textContent = char ? (showSecret ? char : '•') : '';
+                setupDots.appendChild(div);
+            }
+
+            if (secretCode.length === CODE_LENGTH) {
+                btnSubmitSetup.classList.remove('bg-gray-200', 'text-gray-400', 'cursor-not-allowed');
+                btnSubmitSetup.classList.add('bg-indigo-600', 'text-white', 'hover:bg-indigo-700', 'active:scale-95');
+                btnSubmitSetup.disabled = false;
+            } else {
+                btnSubmitSetup.classList.add('bg-gray-200', 'text-gray-400', 'cursor-not-allowed');
+                btnSubmitSetup.classList.remove('bg-indigo-600', 'text-white', 'hover:bg-indigo-700', 'active:scale-95');
+                btnSubmitSetup.disabled = true;
+            }
+        }
+
+        function updateGameUI() {
+            // Mise à jour de la saisie actuelle
+            currentGuessDots.innerHTML = '';
+            for (let i = 0; i < CODE_LENGTH; i++) {
+                const char = currentGuess[i];
+                const div = document.createElement('div');
+                div.className = `w-12 h-14 sm:w-14 sm:h-16 flex items-center justify-center rounded-lg text-2xl font-bold border-2 transition-all ${
+                    char ? 'border-indigo-500 text-indigo-700 bg-indigo-50 scale-105' : 'border-slate-200 bg-slate-50 text-slate-400'
+                }`;
+                div.textContent = char || '';
+                currentGuessDots.appendChild(div);
+            }
+
+            // Bouton valider
+            if (currentGuess.length === CODE_LENGTH) {
+                btnSubmitGame.classList.remove('bg-gray-200', 'text-gray-400', 'cursor-not-allowed');
+                btnSubmitGame.classList.add('bg-indigo-600', 'text-white', 'hover:bg-indigo-700', 'active:scale-95');
+                btnSubmitGame.disabled = false;
+            } else {
+                btnSubmitGame.classList.add('bg-gray-200', 'text-gray-400', 'cursor-not-allowed');
+                btnSubmitGame.classList.remove('bg-indigo-600', 'text-white', 'hover:bg-indigo-700', 'active:scale-95');
+                btnSubmitGame.disabled = true;
+            }
+
+            // Compteur
+            attemptCounter.textContent = `Tentative ${guesses.length + 1} / ${MAX_ATTEMPTS}`;
+
+            // Historique
+            if (guesses.length > 0) {
+                historyContainer.innerHTML = '';
+                guesses.forEach((g, index) => {
+                    const row = document.createElement('div');
+                    row.className = 'flex items-center gap-3 w-full fade-in';
+                    
+                    const num = document.createElement('div');
+                    num.className = 'w-6 text-right text-slate-400 font-medium text-sm';
+                    num.textContent = `${index + 1}.`;
+                    row.appendChild(num);
+
+                    const boxContainer = document.createElement('div');
+                    boxContainer.className = 'flex gap-2 flex-1 justify-center';
+
+                    for (let i = 0; i < CODE_LENGTH; i++) {
+                        const box = document.createElement('div');
+                        let bgColor = 'bg-slate-400 border-slate-400 text-white';
+                        if (g.feedback[i] === 'green') bgColor = 'bg-green-500 border-green-500 text-white shadow-lg shadow-green-500/30';
+                        if (g.feedback[i] === 'yellow') bgColor = 'bg-yellow-500 border-yellow-500 text-white shadow-lg shadow-yellow-500/30';
+
+                        box.className = `w-12 h-14 sm:w-14 sm:h-16 flex items-center justify-center rounded-lg text-2xl font-bold border-2 ${bgColor}`;
+                        box.textContent = g.guess[i];
+                        boxContainer.appendChild(box);
+                    }
+                    row.appendChild(boxContainer);
+                    historyContainer.appendChild(row);
+                });
+                // Scroll automatique en bas
+                historyContainer.scrollTop = historyContainer.scrollHeight;
+            }
+        }
+
+        // --- ACTIONS ---
+        // Setup Actions
+        document.querySelectorAll('.btn-num-setup').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (secretCode.length < CODE_LENGTH) {
+                    secretCode += btn.dataset.val;
+                    updateSetupUI();
+                }
+            });
+        });
+
+        document.getElementById('btn-del-setup').addEventListener('click', () => {
+            secretCode = secretCode.slice(0, -1);
+            updateSetupUI();
+        });
+
+        btnToggleSecret.addEventListener('click', () => {
+            showSecret = !showSecret;
+            textToggleSecret.textContent = showSecret ? 'Masquer le code' : 'Afficher le code';
+            updateSetupUI();
+        });
+
+        btnSubmitSetup.addEventListener('click', () => {
+            if (secretCode.length === CODE_LENGTH) {
+                gameState = 'playing';
+                screenSetup.classList.add('hidden');
+                screenGame.classList.remove('hidden');
+                updateGameUI();
+            }
+        });
+
+        // Game Actions
+        document.querySelectorAll('.btn-num-game').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (currentGuess.length < CODE_LENGTH) {
+                    currentGuess += btn.dataset.val;
+                    updateGameUI();
+                }
+            });
+        });
+
+        document.getElementById('btn-del-game').addEventListener('click', () => {
+            currentGuess = currentGuess.slice(0, -1);
+            updateGameUI();
+        });
+
+        btnSubmitGame.addEventListener('click', () => {
+            if (currentGuess.length !== CODE_LENGTH) return;
+
+            const feedback = evaluateGuess(currentGuess, secretCode);
+            guesses.push({ guess: currentGuess, feedback: feedback });
+            
+            if (currentGuess === secretCode) {
+                endGame(true);
+            } else if (guesses.length >= MAX_ATTEMPTS) {
+                endGame(false);
+            } else {
+                currentGuess = '';
+                updateGameUI();
+            }
+        });
+
+        function endGame(won) {
+            gameState = 'end';
+            
+            // Cacher le pavé numérique du jeu
+            document.querySelector('#screen-game .flex-col.items-center').classList.add('hidden');
+            
+            screenEnd.classList.remove('hidden');
+            
+            if (won) {
+                endTitle.textContent = 'Code Trouvé !';
+                endTitle.className = 'text-3xl font-black mb-2 text-green-500';
+                endMessage.textContent = `Félicitations, le code a été déchiffré en ${guesses.length} tentative(s).`;
+            } else {
+                endTitle.textContent = 'Game Over';
+                endTitle.className = 'text-3xl font-black mb-2 text-red-500';
+                endMessage.textContent = "Le Joueur 2 n'a pas réussi à trouver le code.";
+            }
+
+            endSecretDisplay.innerHTML = '';
+            for (let i = 0; i < CODE_LENGTH; i++) {
+                const div = document.createElement('div');
+                div.className = 'w-10 h-12 bg-indigo-100 text-indigo-700 flex items-center justify-center rounded-lg text-xl font-bold border border-indigo-200';
+                div.textContent = secretCode[i];
+                endSecretDisplay.appendChild(div);
+            }
+
+            currentGuess = '';
+            updateGameUI(); // Met à jour l'historique final
+        }
+
+        function resetGame() {
+            gameState = 'setup';
+            secretCode = '';
+            currentGuess = '';
+            guesses = [];
+            showSecret = false;
+            
+            screenEnd.classList.add('hidden');
+            screenGame.classList.add('hidden');
+            document.querySelector('#screen-game .flex-col.items-center').classList.remove('hidden');
+            screenSetup.classList.remove('hidden');
+            
+            historyContainer.innerHTML = `
+                <div class="h-full flex flex-col items-center justify-center text-slate-400 opacity-70">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mb-2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                    <p>Joueur 2, c'est à vous !</p>
+                </div>
+            `;
+            
+            updateSetupUI();
+        }
+
+        // Initialisation
+        updateSetupUI();
+    </script>
+</body>
+</html>
+
+```
